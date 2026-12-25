@@ -25,9 +25,9 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -45,9 +45,12 @@ jobs:
           BENZINGA_API_KEY: ${{ secrets.BENZINGA_API_KEY }}
           # TipRanks blocks datacentre IPs, so leave it off in CI.
           TIPRANKS_ENABLED: "0"
+          # Pass the dispatch input through the environment so a crafted
+          # value cannot break out of the shell command.
+          REFRESH_LIMIT: ${{ inputs.limit }}
         run: |
-          if [ -n "${{ inputs.limit }}" ]; then
-            npm run refresh -- --limit "${{ inputs.limit }}"
+          if [ -n "$REFRESH_LIMIT" ]; then
+            npm run refresh -- --limit "$REFRESH_LIMIT"
           else
             npm run refresh
           fi
